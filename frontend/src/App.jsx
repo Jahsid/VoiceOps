@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import VoiceAssistant from "./VoiceAssistant.jsx";
+import { apiUrl } from "./api.js";
 
 const priorityOrder = { High: 0, Medium: 1, Low: 2 };
 const technicianOrder = { Ravi: 0, Asha: 1, Imran: 2 };
@@ -65,7 +66,7 @@ async function responseError(response, fallback) {
 }
 
 async function createDemoSession(role, actor) {
-  const response = await fetch("/api/demo/sessions", {
+  const response = await fetch(apiUrl("/api/demo/sessions"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ role, actor }),
@@ -75,7 +76,7 @@ async function createDemoSession(role, actor) {
 }
 
 async function validateDemoSession(token) {
-  const response = await fetch("/api/demo/sessions/current", {
+  const response = await fetch(apiUrl("/api/demo/sessions/current"), {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!response.ok) throw new Error(await responseError(response, "The saved demo session expired."));
@@ -254,9 +255,9 @@ function App() {
     setError("");
     try {
       const [ordersResponse, techniciansResponse, recommendationsResponse] = await Promise.all([
-        fetch("/api/work-orders"),
-        fetch("/api/technicians"),
-        fetch("/api/recommendations"),
+        fetch(apiUrl("/api/work-orders")),
+        fetch(apiUrl("/api/technicians")),
+        fetch(apiUrl("/api/recommendations")),
       ]);
       if (!ordersResponse.ok) throw new Error(await responseError(ordersResponse, "Could not load work orders."));
       if (!techniciansResponse.ok) throw new Error(await responseError(techniciansResponse, "Could not load technicians."));
@@ -295,8 +296,8 @@ function App() {
       const headers = { Authorization: `Bearer ${demoSession.access_token}` };
       try {
         const [requestsResponse, auditResponse] = await Promise.all([
-          fetch("/api/approvals", { headers, signal: controller.signal }),
-          fetch("/api/audit", { headers, signal: controller.signal }),
+          fetch(apiUrl("/api/approvals"), { headers, signal: controller.signal }),
+          fetch(apiUrl("/api/audit"), { headers, signal: controller.signal }),
         ]);
         if (!requestsResponse.ok) {
           throw new Error(await responseError(requestsResponse, "Could not load approval requests."));
@@ -343,7 +344,7 @@ function App() {
     setBusyApprovalId(requestId);
     setApprovalActionError("");
     try {
-      const response = await fetch(`/api/approvals/${encodeURIComponent(requestId)}/${decision}`, {
+      const response = await fetch(apiUrl(`/api/approvals/${encodeURIComponent(requestId)}/${decision}`), {
         method: "POST",
         headers: {
           Authorization: `Bearer ${demoSession.access_token}`,
@@ -370,7 +371,7 @@ function App() {
       setDetailError("");
       setDetailLoading(true);
       try {
-        const response = await fetch(`/api/work-orders/${encodeURIComponent(route.orderId)}`, { signal: controller.signal });
+        const response = await fetch(apiUrl(`/api/work-orders/${encodeURIComponent(route.orderId)}`), { signal: controller.signal });
         if (!response.ok) throw new Error(await responseError(response, "Could not load this work order."));
         setDetail(await response.json());
       } catch (loadError) {

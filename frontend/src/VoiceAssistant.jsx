@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { apiUrl } from "./api.js";
 
 const LANGUAGES = [
   { value: "en-IN", label: "English (India)" },
@@ -311,7 +312,7 @@ function VoiceAssistant({ technician, sessionToken }) {
     setLastSubmitted(requestText);
     setVoiceState("processing");
     try {
-      const response = await fetch("/api/interpret", {
+      const response = await fetch(apiUrl("/api/interpret"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -1,6 +1,8 @@
 from contextlib import asynccontextmanager
+import os
 
 from fastapi import FastAPI, Header, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from app.database import (
@@ -54,6 +56,16 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="VoiceOps API", version="0.1.0", lifespan=lifespan)
+
+frontend_origin = os.environ.get("FRONTEND_ORIGIN", "").strip().rstrip("/")
+if frontend_origin:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[frontend_origin],
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type"],
+    )
 
 
 def _session_from_header(authorization: str | None) -> dict:
